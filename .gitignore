@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.npm-cache/
+.cache/
+.venv-finbert/
+data/*.jsonl
+data/state/
+data/ml/features.csv
+data/ml/backtest_predictions.csv
+.env
+.env.local
+
+*.log
+vite.log
+vite.err.log

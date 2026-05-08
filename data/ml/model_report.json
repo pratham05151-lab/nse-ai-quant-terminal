@@ -1,0 +1,352 @@
+{
+  "ok": true,
+  "generatedAt": "2026-05-08T18:44:02Z",
+  "modelVersion": "python_online_baseline-1778265842",
+  "backend": "python_online_baseline",
+  "requestedBackend": "baseline",
+  "range": "5y",
+  "rows": 9135,
+  "symbols": 9,
+  "dateRange": {
+    "start": "2022-03-28",
+    "end": "2026-05-06",
+    "tradingDates": 1015
+  },
+  "featureColumns": [
+    "daily_return",
+    "weekly_return",
+    "monthly_return",
+    "overnight_return",
+    "intraday_return",
+    "lag2_return",
+    "lag3_return",
+    "lag5_return",
+    "ma5_distance",
+    "ma10_distance",
+    "ma20_distance",
+    "ma50_distance",
+    "ma200_distance",
+    "rsi14",
+    "rsi_delta5",
+    "macd",
+    "macd_signal",
+    "macd_hist",
+    "roc12",
+    "momentum10",
+    "momentum_norm",
+    "atr14_pct",
+    "hist_vol30",
+    "bollinger_width20",
+    "bollinger_b",
+    "volume_z20",
+    "volume_trend",
+    "obv_slope20",
+    "trend_consistency",
+    "return_skewness",
+    "beta",
+    "pcr",
+    "fii_net",
+    "dii_net",
+    "institutional_net",
+    "sentiment_score",
+    "sentiment_count",
+    "sector_bank",
+    "sector_it",
+    "sector_oil",
+    "sector_auto",
+    "day_of_week",
+    "month",
+    "expiry_week"
+  ],
+  "imports": {
+    "fiiDiiRows": 0,
+    "optionRows": 0,
+    "newsSentimentRows": 0,
+    "priceImportSymbols": 0
+  },
+  "sourceStatus": [
+    {
+      "symbol": "HDFCBANK.NS",
+      "source": "Yahoo Finance",
+      "rows": 1236,
+      "error": ""
+    },
+    {
+      "symbol": "ICICIBANK.NS",
+      "source": "Yahoo Finance",
+      "rows": 1236,
+      "error": ""
+    },
+    {
+      "symbol": "SBIN.NS",
+      "source": "Yahoo Finance",
+      "rows": 1236,
+      "error": ""
+    },
+    {
+      "symbol": "TCS.NS",
+      "source": "Yahoo Finance",
+      "rows": 1236,
+      "error": ""
+    },
+    {
+      "symbol": "INFY.NS",
+      "source": "Yahoo Finance",
+      "rows": 1236,
+      "error": ""
+    },
+    {
+      "symbol": "RELIANCE.NS",
+      "source": "Yahoo Finance",
+      "rows": 1236,
+      "error": ""
+    },
+    {
+      "symbol": "ONGC.NS",
+      "source": "Yahoo Finance",
+      "rows": 1236,
+      "error": ""
+    },
+    {
+      "symbol": "MARUTI.NS",
+      "source": "Yahoo Finance",
+      "rows": 1236,
+      "error": ""
+    },
+    {
+      "symbol": "M&M.NS",
+      "source": "Yahoo Finance",
+      "rows": 1236,
+      "error": ""
+    }
+  ],
+  "validation": {
+    "samples": 6795,
+    "hitRate": 0.5019867549668874,
+    "maePct": 1.0717505646304075,
+    "rmsePct": 1.509153178473027,
+    "brier": 0.28399818460541426,
+    "paper": {
+      "trades": 1734,
+      "exposure": 0.25518763796909494,
+      "paperPnlPct": -383.7327688426941,
+      "expectancyPct": -0.22129917464976592,
+      "averageWinPct": 0.571395039496309,
+      "averageLossPct": -0.48756626044921786,
+      "winRate": 0.25144175317185696,
+      "sharpeApprox": -7.2170278524034455,
+      "maxDrawdownPct": 383.732768842686,
+      "targetHitRate": 0.24394463667820068,
+      "stopHitRate": 0.7399077277970012,
+      "slippageBps": 5.0,
+      "transactionBps": 3.0
+    },
+    "bySymbol": [
+      {
+        "symbol": "HDFCBANK.NS",
+        "short": "HDFC",
+        "samples": 755,
+        "hitRate": 0.49801324503311256,
+        "maePct": 0.930993321156962,
+        "paperPnlPct": -47.57089415636009,
+        "expectancyPct": -0.23319065762921612,
+        "trades": 204
+      },
+      {
+        "symbol": "ICICIBANK.NS",
+        "short": "ICICIB",
+        "samples": 755,
+        "hitRate": 0.5152317880794702,
+        "maePct": 0.8609411728697202,
+        "paperPnlPct": -39.03497073753506,
+        "expectancyPct": -0.22563566900309284,
+        "trades": 173
+      },
+      {
+        "symbol": "INFY.NS",
+        "short": "INFY",
+        "samples": 755,
+        "hitRate": 0.4900662251655629,
+        "maePct": 1.140584905330016,
+        "paperPnlPct": -34.513168731626436,
+        "expectancyPct": -0.18555467060014214,
+        "trades": 186
+      },
+      {
+        "symbol": "M&M.NS",
+        "short": "M&M",
+        "samples": 755,
+        "hitRate": 0.5364238410596026,
+        "maePct": 1.3684450038545883,
+        "paperPnlPct": -49.93471579885115,
+        "expectancyPct": -0.24967357899425577,
+        "trades": 200
+      },
+      {
+        "symbol": "MARUTI.NS",
+        "short": "MARUTI",
+        "samples": 755,
+        "hitRate": 0.4847682119205298,
+        "maePct": 1.0295269338810955,
+        "paperPnlPct": -56.2082366749756,
+        "expectancyPct": -0.23322919782147553,
+        "trades": 241
+      },
+      {
+        "symbol": "ONGC.NS",
+        "short": "ONGC",
+        "samples": 755,
+        "hitRate": 0.5046357615894039,
+        "maePct": 1.2756601535448648,
+        "paperPnlPct": -43.8821597391021,
+        "expectancyPct": -0.21097192182260624,
+        "trades": 208
+      },
+      {
+        "symbol": "RELIANCE.NS",
+        "short": "RELIANCE",
+        "samples": 755,
+        "hitRate": 0.49933774834437084,
+        "maePct": 0.9713517724837862,
+        "paperPnlPct": -35.27428008799371,
+        "expectancyPct": -0.19596822271107617,
+        "trades": 180
+      },
+      {
+        "symbol": "SBIN.NS",
+        "short": "SBI",
+        "samples": 755,
+        "hitRate": 0.5019867549668874,
+        "maePct": 1.0821298833005955,
+        "paperPnlPct": -45.24389519789759,
+        "expectancyPct": -0.24456159566431127,
+        "trades": 185
+      },
+      {
+        "symbol": "TCS.NS",
+        "short": "TCS",
+        "samples": 755,
+        "hitRate": 0.48741721854304637,
+        "maePct": 0.9861219352520396,
+        "paperPnlPct": -32.07044771835235,
+        "expectancyPct": -0.2042703676328175,
+        "trades": 157
+      }
+    ]
+  },
+  "latestPredictions": [
+    {
+      "date": "2026-05-07",
+      "symbol": "HDFCBANK.NS",
+      "short": "HDFC",
+      "sector": "bank",
+      "close": 796.0499877929688,
+      "probabilityUp": 0.5320359830760751,
+      "predictedReturnPct": 0.16603968759765414,
+      "predictedClose": 797.3717467058214,
+      "direction": "Up",
+      "backend": "python_online_baseline"
+    },
+    {
+      "date": "2026-05-07",
+      "symbol": "ICICIBANK.NS",
+      "short": "ICICIB",
+      "sector": "bank",
+      "close": 1279.0,
+      "probabilityUp": 0.4797024750664127,
+      "predictedReturnPct": 0.22729373926264881,
+      "predictedClose": 1281.9070869251693,
+      "direction": "Up",
+      "backend": "python_online_baseline"
+    },
+    {
+      "date": "2026-05-07",
+      "symbol": "SBIN.NS",
+      "short": "SBI",
+      "sector": "bank",
+      "close": 1092.0,
+      "probabilityUp": 0.3703565425053237,
+      "predictedReturnPct": -0.12916246823443406,
+      "predictedClose": 1090.58954584688,
+      "direction": "Neutral",
+      "backend": "python_online_baseline"
+    },
+    {
+      "date": "2026-05-07",
+      "symbol": "TCS.NS",
+      "short": "TCS",
+      "sector": "it",
+      "close": 2401.39990234375,
+      "probabilityUp": 0.4233073894645833,
+      "predictedReturnPct": -0.1439619227144283,
+      "predictedClose": 2397.9428008722734,
+      "direction": "Neutral",
+      "backend": "python_online_baseline"
+    },
+    {
+      "date": "2026-05-07",
+      "symbol": "INFY.NS",
+      "short": "INFY",
+      "sector": "it",
+      "close": 1162.699951171875,
+      "probabilityUp": 0.3542872632023413,
+      "predictedReturnPct": 0.03796171001488698,
+      "predictedClose": 1163.141331955682,
+      "direction": "Neutral",
+      "backend": "python_online_baseline"
+    },
+    {
+      "date": "2026-05-07",
+      "symbol": "RELIANCE.NS",
+      "short": "RELIANCE",
+      "sector": "oil",
+      "close": 1436.199951171875,
+      "probabilityUp": 0.3336588149519598,
+      "predictedReturnPct": -0.4070527399054861,
+      "predictedClose": 1430.3538599201086,
+      "direction": "Down",
+      "backend": "python_online_baseline"
+    },
+    {
+      "date": "2026-05-07",
+      "symbol": "ONGC.NS",
+      "short": "ONGC",
+      "sector": "oil",
+      "close": 283.8999938964844,
+      "probabilityUp": 0.6219960520156625,
+      "predictedReturnPct": 0.185612538105782,
+      "predictedClose": 284.4269478808378,
+      "direction": "Up",
+      "backend": "python_online_baseline"
+    },
+    {
+      "date": "2026-05-07",
+      "symbol": "MARUTI.NS",
+      "short": "MARUTI",
+      "sector": "auto",
+      "close": 13770.0,
+      "probabilityUp": 0.4098818318310377,
+      "predictedReturnPct": -0.20839311025029622,
+      "predictedClose": 13741.304268718535,
+      "direction": "Down",
+      "backend": "python_online_baseline"
+    },
+    {
+      "date": "2026-05-07",
+      "symbol": "M&M.NS",
+      "short": "M&M",
+      "sector": "auto",
+      "close": 3370.699951171875,
+      "probabilityUp": 0.4049800334929982,
+      "predictedReturnPct": -0.04688927296321198,
+      "predictedClose": 3369.1194544709992,
+      "direction": "Neutral",
+      "backend": "python_online_baseline"
+    }
+  ],
+  "notes": [
+    "Validation uses time-ordered walk-forward scoring, not random train/test split.",
+    "Profitability includes slippage and transaction-cost assumptions.",
+    "Historical FII/DII, options, and news files are optional but strongly improve model learning when populated."
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "name": "nse-ai-quant-terminal",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "start": "node server/production-server.js",
+    "deploy:local": "npm run build && npm run start",
+    "ml:train": "powershell -ExecutionPolicy Bypass -File scripts/train-ml.ps1 max auto",
+    "ml:train:baseline": "powershell -ExecutionPolicy Bypass -File scripts/train-ml.ps1 max baseline"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "lucide-react": "^0.475.0",
+    "nse-bse-api": "^0.1.3",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "recharts": "^2.15.1",
+    "vite": "^6.1.0"
+  }
+}

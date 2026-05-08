@@ -1,0 +1,16 @@
+{
+  "name": "NSE next-day direction and return model",
+  "backend": "python_online_baseline",
+  "target": "N+1 close direction and next-day percent return",
+  "validation": "Walk-forward expanding-window validation",
+  "leakageControls": [
+    "Features are computed at day N.",
+    "Labels are day N+1 return and direction.",
+    "Backtest predictions are scored only after training on earlier dates."
+  ],
+  "limitations": [
+    "Accuracy depends on quality and history of FII/DII, options, and news imports.",
+    "Daily data cannot model intraday stop/target ordering perfectly.",
+    "This is a research tool, not financial advice or an automated trading system."
+  ]
+}
