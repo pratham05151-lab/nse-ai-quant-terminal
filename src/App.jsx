@@ -286,11 +286,19 @@ function StockGrid({ stocks, selectedTicker, onSelect }) {
 
 function DetailPanel({ stock }) {
   const sector = SECTORS[stock.sector];
-  const chartData = stock.history.slice(-120).map((row) => ({
-    date: row.date,
-    close: row.close,
-    ma20: stock.technical.ma.ma20,
-  }));
+  const historySlice = stock.history.slice(-120);
+  const chartData = historySlice.map((row, i) => {
+    // Compute rolling 20-period MA from actual history
+    const maWindow = historySlice.slice(Math.max(0, i - 19), i + 1);
+    const ma20 = maWindow.length >= 20
+      ? maWindow.reduce((sum, r) => sum + r.close, 0) / maWindow.length
+      : null;
+    return {
+      date: row.date,
+      close: row.close,
+      ma20,
+    };
+  });
   const stats = [
     ["Open", fmtPrice(stock.technical.open)],
     ["High", fmtPrice(stock.technical.high)],
@@ -319,9 +327,10 @@ function DetailPanel({ stock }) {
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
             <XAxis dataKey="date" tick={{ fontSize: 10, fill: "#64748b" }} tickLine={false} axisLine={false} minTickGap={28} />
-            <YAxis domain={["auto", "auto"]} tick={{ fontSize: 10, fill: "#64748b" }} tickLine={false} axisLine={false} width={58} tickFormatter={(value) => (value >= 1000 ? `${(value / 1000).toFixed(1)}K` : value.toFixed(0))} />
+            <YAxis domain={["dataMin", "dataMax"]} tick={{ fontSize: 10, fill: "#64748b" }} tickLine={false} axisLine={false} width={58} tickFormatter={(value) => (value >= 1000 ? `${(value / 1000).toFixed(1)}K` : value.toFixed(0))} />
             <Tooltip content={<CustomTooltip />} />
             <Line type="monotone" dataKey="close" name="Close" stroke={sector.color} strokeWidth={2} dot={false} />
+            <Line type="monotone" dataKey="ma20" name="MA 20" stroke="#94a3b8" strokeWidth={1} strokeDasharray="4 3" dot={false} connectNulls={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>
@@ -680,7 +689,7 @@ function ChartsView({ stocks }) {
                       </linearGradient>
                     </defs>
                     <XAxis dataKey="date" tick={{ fontSize: 9, fill: "#64748b" }} tickLine={false} axisLine={false} minTickGap={22} />
-                    <YAxis domain={["auto", "auto"]} tick={{ fontSize: 9, fill: "#64748b" }} tickLine={false} axisLine={false} width={46} tickFormatter={(value) => (value >= 1000 ? `${(value / 1000).toFixed(1)}K` : value.toFixed(0))} />
+                    <YAxis domain={["dataMin", "dataMax"]} tick={{ fontSize: 9, fill: "#64748b" }} tickLine={false} axisLine={false} width={46} tickFormatter={(value) => (value >= 1000 ? `${(value / 1000).toFixed(1)}K` : value.toFixed(0))} />
                     <Tooltip content={<CustomTooltip />} />
                     <Area type="monotone" dataKey="close" name="Close" stroke={sector.color} strokeWidth={1.7} fill={`url(#area-${stock.short.replace(/[^a-z0-9]/gi, "")})`} dot={false} />
                   </AreaChart>
@@ -1218,7 +1227,7 @@ function LoadingState() {
 }
 
 export default function App() {
-  const [range, setRange] = useState("max");
+  const [range, setRange] = useState("5y");
   const [bundle, setBundle] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");

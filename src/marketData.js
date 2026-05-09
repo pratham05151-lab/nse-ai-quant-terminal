@@ -136,11 +136,27 @@ function safeNumber(value) {
   return Number.isFinite(value) ? value : null;
 }
 
-function formatDate(date) {
+function formatDateShort(date) {
   return date.toLocaleDateString("en-IN", {
     day: "2-digit",
     month: "short",
   });
+}
+
+function formatDateWithYear(date) {
+  return date.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "2-digit",
+  });
+}
+
+/**
+ * Pick date format based on how many data points span the series.
+ * For ranges > 1 year, include the year to avoid ambiguous labels like "01 Feb".
+ */
+function smartFormatDate(date, totalPoints) {
+  return totalPoints > 365 ? formatDateWithYear(date) : formatDateShort(date);
 }
 
 export function createFallbackHistory(base, symbol, range = "1y") {
@@ -163,7 +179,7 @@ export function createFallbackHistory(base, symbol, range = "1y") {
     const volume = Math.floor(seededNoise(seed * 5 + i) * 5_500_000 + 450_000);
 
     history.push({
-      date: formatDate(date),
+      date: formatDateShort(date),
       isoDate: date.toISOString().slice(0, 10),
       open: Number(open.toFixed(2)),
       high: Number(high.toFixed(2)),
@@ -190,6 +206,7 @@ function parseYahooChart(payload) {
   const timestamps = result?.timestamp || [];
   const quote = result?.indicators?.quote?.[0] || {};
   const adjClose = result?.indicators?.adjclose?.[0]?.adjclose || [];
+  const meta = result?.meta || {};
 
   const rows = timestamps
     .map((timestamp, index) => {
@@ -202,7 +219,7 @@ function parseYahooChart(payload) {
       const low = safeNumber(quote.low?.[index]) ?? Math.min(open, close);
 
       return {
-        date: formatDate(date),
+        date: smartFormatDate(date, timestamps.length),
         isoDate: date.toISOString().slice(0, 10),
         open,
         high,
@@ -216,13 +233,24 @@ function parseYahooChart(payload) {
     })
     .filter(Boolean);
 
+  // Deduplicate trailing rows that share the same isoDate
+  // (Yahoo sometimes returns a partial current-period row with duplicate data)
+  if (rows.length >= 2) {
+    const last = rows[rows.length - 1];
+    const prev = rows[rows.length - 2];
+    if (last.isoDate === prev.isoDate) {
+      rows.pop();
+    }
+  }
+
   if (!rows.length) {
     throw new Error("Yahoo returned no daily OHLCV rows.");
   }
 
   return {
     history: rows,
-    meta: result?.meta || {},
+    meta,
+    granularity: meta.dataGranularity || "1d",
   };
 }
 
@@ -241,28 +269,65 @@ export async function fetchYahooHistory(symbol, range = "1y", signal) {
   return parseYahooChart(await response.json());
 }
 
-function summarizeSeries(history) {
+function summarizeSeries(history, meta) {
   const current = history.at(-1);
-  const previous = history.at(-2) || current;
-  const change = current.close - previous.close;
-  const changePct = previous.close ? (change / previous.close) * 100 : 0;
+  // Use meta.chartPreviousClose when available for accurate daily change
+  const metaPrevClose = safeNumber(meta?.chartPreviousClose);
+  const metaRegularPrice = safeNumber(meta?.regularMarketPrice);
+  const metaDayHigh = safeNumber(meta?.regularMarketDayHigh);
+  const metaDayLow = safeNumber(meta?.regularMarketDayLow);
+  const metaVolume = safeNumber(meta?.regularMarketVolume);
+
+  // Prefer regularMarketPrice from meta (more accurate than last candle close)
+  const livePrice = metaRegularPrice ?? current.close;
+
+  // Find the most recent *different* close for change calculation
+  let previousClose = metaPrevClose;
+  if (!previousClose) {
+    for (let i = history.length - 2; i >= 0; i--) {
+      if (history[i].close !== current.close) {
+        previousClose = history[i].close;
+        break;
+      }
+    }
+    if (!previousClose) previousClose = current.close;
+  }
+
+  const change = livePrice - previousClose;
+  const changePct = previousClose ? (change / previousClose) * 100 : 0;
 
   return {
-    current: current.close,
-    previousClose: previous.close,
+    current: livePrice,
+    previousClose,
     change,
     changePct,
-    volume: current.volume,
+    volume: metaVolume ?? current.volume,
     lastDate: current.isoDate,
+    dayHigh: metaDayHigh ?? current.high,
+    dayLow: metaDayLow ?? current.low,
   };
 }
 
 async function loadOneStock(stock, range, signal) {
   try {
     const { history, meta } = await fetchYahooHistory(stock.ticker, range, signal);
+
+    // For very long ranges, Yahoo may return monthly data.
+    // In that case, also fetch a short-range request for accurate current-day stats.
+    const granularity = meta.dataGranularity || "1d";
+    let liveMeta = meta;
+    if (granularity !== "1d" && granularity !== "5d") {
+      try {
+        const short = await fetchYahooHistory(stock.ticker, "5d", signal);
+        liveMeta = short.meta;
+      } catch {
+        // Use the original meta if short request fails
+      }
+    }
+
     return {
       ...stock,
-      ...summarizeSeries(history),
+      ...summarizeSeries(history, liveMeta),
       currency: meta.currency || "INR",
       exchangeName: meta.exchangeName || "NSE",
       history,
@@ -273,7 +338,7 @@ async function loadOneStock(stock, range, signal) {
     const history = createFallbackHistory(stock.base, stock.ticker, range);
     return {
       ...stock,
-      ...summarizeSeries(history),
+      ...summarizeSeries(history, null),
       currency: "INR",
       exchangeName: "NSE",
       history,
@@ -286,9 +351,22 @@ async function loadOneStock(stock, range, signal) {
 async function loadOneMarket(symbol, range, signal) {
   try {
     const { history, meta } = await fetchYahooHistory(symbol.ticker, range, signal);
+
+    // For very long ranges, also fetch short-range for accurate current stats
+    const granularity = meta.dataGranularity || "1d";
+    let liveMeta = meta;
+    if (granularity !== "1d" && granularity !== "5d") {
+      try {
+        const short = await fetchYahooHistory(symbol.ticker, "5d", signal);
+        liveMeta = short.meta;
+      } catch {
+        // Use the original meta if short request fails
+      }
+    }
+
     return {
       ...symbol,
-      ...summarizeSeries(history),
+      ...summarizeSeries(history, liveMeta),
       currency: meta.currency || "",
       history,
       dataSource: "Yahoo Finance",
@@ -313,7 +391,7 @@ async function loadOneMarket(symbol, range, signal) {
 
     return {
       ...symbol,
-      ...summarizeSeries(history),
+      ...summarizeSeries(history, null),
       currency: "",
       history,
       dataSource: "Simulated fallback",
