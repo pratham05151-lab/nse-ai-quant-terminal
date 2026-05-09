@@ -172,8 +172,12 @@ export function createFallbackHistory(base, symbol, range = "1y") {
     date.setDate(date.getDate() - i);
 
     const dailyMove = (seededNoise(seed * (i + 3)) - 0.48) * 0.028;
+    // Add mean reversion towards the base price so it doesn't explode over large ranges
+    const divergence = (close - base) / base;
+    const reversionForce = -divergence * 0.02; 
+    
     const open = close * (1 + (seededNoise(seed + i) - 0.5) * 0.012);
-    close = Math.max(base * 0.35, close * (1 + dailyMove));
+    close = Math.max(base * 0.35, close * (1 + dailyMove + reversionForce));
     const high = Math.max(open, close) * (1 + seededNoise(seed * 2 + i) * 0.012);
     const low = Math.min(open, close) * (1 - seededNoise(seed * 3 + i) * 0.012);
     const volume = Math.floor(seededNoise(seed * 5 + i) * 5_500_000 + 450_000);
